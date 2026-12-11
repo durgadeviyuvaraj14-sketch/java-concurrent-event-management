@@ -1,0 +1,72 @@
+package eventproject;
+
+import java.util.Scanner;
+import java.util.ArrayList;
+
+// --- THREAD 1: BUDGET MANAGEMENT ---
+class BudgetThread extends Thread {
+    double totalBudget;
+    Scanner s = new Scanner(System.in);
+
+    @Override
+    public void run() {
+        System.out.println("\n[Budget Thread Started]");
+        System.out.print("Enter Venue Cost: ");
+        double venue = s.nextDouble();
+        System.out.print("Enter Catering Cost: ");
+        double catering = s.nextDouble();
+        totalBudget = venue + catering;
+        System.out.println("[Budget Thread Completed]");
+    }
+}
+
+// --- THREAD 2: GUEST LIST MANAGEMENT ---
+class GuestThread extends Thread {
+    ArrayList<String> guests = new ArrayList<>();
+    Scanner s = new Scanner(System.in);
+
+    @Override
+    public void run() {
+        System.out.println("\n[Guest Thread Started]");
+        System.out.print("How many guests? ");
+        int count = s.nextInt();
+        s.nextLine(); // Clear buffer
+
+        for (int i = 0; i < count; i++) {
+            System.out.print("Enter Guest " + (i + 1) + ": ");
+            guests.add(s.nextLine());
+        }
+        System.out.println("[Guest Thread Completed]");
+    }
+}
+
+// --- MAIN COORDINATOR CLASS ---
+public class MultiThreadedEvent {
+    public static void main(String[] args) {
+        BudgetThread budgetTask = new BudgetThread();
+        GuestThread guestTask = new GuestThread();
+
+        System.out.println("=== Starting Multi-Threaded Event Planner ===");
+
+        // Launch both tasks concurrently
+        budgetTask.start();
+        guestTask.start();
+
+        try {
+            // Synchronize: Force main thread to wait for worker threads
+            budgetTask.join();
+            guestTask.join();
+        } catch (InterruptedException e) {
+            System.out.println("Main thread interrupted: " + e.getMessage());
+        }
+
+        // Output consolidated results after synchronization
+        System.out.println("\n============================");
+        System.out.println("      CONSOLIDATED REPORT    ");
+        System.out.println("============================");
+        System.out.println("Total Guests: " + guestTask.guests.size());
+        System.out.println("List: " + guestTask.guests);
+        System.out.println("Total Budget: " + budgetTask.totalBudget);
+        System.out.println("============================");
+    }
+}
